@@ -1,0 +1,152 @@
+/* ========================================================
+   UltraWide Video Pro - Content Styles
+   ======================================================== */
+
+/* Video element transformation */
+video.uw-video-active {
+  transition: transform 0.15s cubic-bezier(0.2, 0, 0, 1), transform-origin 0.15s ease !important;
+  will-change: transform !important;
+}
+
+/* Ensure container hides overflow when video is zoomed in */
+.uw-container-clip {
+  overflow: hidden !important;
+}
+
+/* --------------------------------------------------------
+   On-Screen Display (OSD / Toast notification)
+   -------------------------------------------------------- */
+#uw-toast-container {
+  position: fixed !important;
+  top: 40px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 2147483647 !important;
+  pointer-events: none !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+}
+
+.uw-toast {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  background: rgba(15, 23, 42, 0.88) !important;
+  color: #f8fafc !important;
+  padding: 10px 22px !important;
+  border-radius: 9999px !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 0 15px rgba(56, 189, 248, 0.25) !important;
+  border: 1px solid rgba(56, 189, 248, 0.4) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.3px !important;
+  white-space: nowrap !important;
+  animation: uwFadeInScale 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+}
+
+.uw-toast.uw-toast-fadeout {
+  animation: uwFadeOutScale 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+}
+
+.uw-toast-badge {
+  background: linear-gradient(135deg, #0284c7, #2563eb) !important;
+  color: #fff !important;
+  padding: 3px 8px !important;
+  border-radius: 6px !important;
+  font-size: 11px !important;
+  text-transform: uppercase !important;
+  font-weight: 700 !important;
+}
+
+/* --------------------------------------------------------
+   Floating Mini Control Bar on Video Hover
+   -------------------------------------------------------- */
+#uw-quickbar-container {
+  position: fixed !important;
+  top: 18px !important;
+  right: 24px !important;
+  z-index: 2147483646 !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+  transition: opacity 0.3s ease, transform 0.3s ease !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translateY(-8px) !important;
+}
+
+#uw-quickbar-container.uw-visible {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transform: translateY(0) !important;
+}
+
+.uw-quickbar {
+  display: flex !important;
+  align-items: center !important;
+  background: rgba(15, 23, 42, 0.85) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 12px !important;
+  padding: 4px 6px !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  gap: 4px !important;
+}
+
+.uw-quick-btn {
+  background: transparent !important;
+  color: #94a3b8 !important;
+  border: none !important;
+  padding: 6px 10px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  border-radius: 8px !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  outline: none !important;
+  user-select: none !important;
+}
+
+.uw-quick-btn:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #f8fafc !important;
+}
+
+.uw-quick-btn.uw-active {
+  background: #0284c7 !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 10px rgba(2, 132, 199, 0.5) !important;
+}
+
+.uw-divider {
+  width: 1px !important;
+  height: 18px !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  margin: 0 2px !important;
+}
+
+/* Animations */
+@keyframes uwFadeInScale {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes uwFadeOutScale {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.92) translateY(-10px);
+  }
+}

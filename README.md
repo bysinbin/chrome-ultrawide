@@ -1,0 +1,61 @@
+# UltraWide Video Pro (21:9 & 32:9 Fullscreen Fix)
+
+Geniş ekran (21:9 ve 32:9 Ultrawide / Super Ultrawide) monitörlerde **YouTube, Netflix, Tabii, Disney+, Prime Video, Twitch, Kick, Exxen** ve tüm web video oynatıcılarındaki sağ ve soldaki sinir bozucu siyah sütunları (*pillarbox*) kaldıran modern Chrome eklentisi.
+
+---
+
+## 🚀 Öne Çıkan Özellikler
+
+1. **🌐 Tüm Sitelerde Otomatik Uygulama (Global Auto-Apply)**:
+   - Açılan açılır listeden örneğin **"Otomatik Yatay Yay (Stretch)"** veya **"Otomatik Kırp & Doldur"** modunu bir kez seçtiğinizde, **girdiğiniz her web sitesinde video açıldığı an otomatik olarak tam ekrana yayılır.** Tekrar tekrar butonlara veya tuşlara basmanıza gerek kalmaz!
+
+2. **↔️ Yatay Yay (Stretch)**:
+   - Videoyu yatay eksende ultrawide ekranınızın tamamına yayar.
+   - **Görüntünün altından veya üstünden hiçbir piksel kesilmez!** Altyazılar, logolar, hud öğeleri ve içerik %100 görünür kalır.
+
+3. **🔍 Kırp & Doldur (Zoom to Fill)**:
+   - Görüntünün oranını bozmadan videoyu 21:9 veya 32:9 ekranınızın genişliğine orantılı olarak büyütür. Sağ ve sol siyah barlar tamamen kaybolur.
+
+4. **🎯 Akıllı Dikey Hizalama**:
+   - **Üst Hizalı**: Üst kısmı tavana sabitler, sadece alttan kırpar.
+   - **Merkez**: Eşit oranda dengeli kırpma.
+   - **Alt Hizalı (Altyazı Dostu)**: Alt kısmı sabitler, altyazıların ekranda eksiksiz kalmasını sağlar.
+
+5. **🎬 21:9 Sinematik Mod**:
+   - 16:9 yayın içine gömülmüş sinema filmlerindeki (4 yöndeki) siyah barları kaldırarak filmi ultrawide ekrana oturtur.
+
+6. **⚡ Tek Tuşla Hızlı Kısayollar**:
+   - `Z`: Modlar arasında anında geçiş yap (`16:9` ➔ `Kırp` ➔ `Yay`)
+   - `Shift + ↑ / ↓`: Görüntüyü canlı olarak yukarı / aşağı dikey kaydır (Pan)
+   - `Shift + + / -`: Zoom oranını %5 büyüt / küçült
+   - `Shift + 0`: Varsayılana sıfırla
+
+7. **✨ Video Üstü Akıllı Kontrol Çubuğu (QuickBar)**:
+   - Fareyi video üzerine getirdiğinizde sağ üstte yarı saydam şık bir menü belirir (`16:9`, `Kırp`, `Yay`, `Üst`, `Merkez`, `Alt`).
+
+---
+
+## 🛠️ Chrome'a Nasıl Yüklenir? (3 Adım)
+
+1. **Chrome'u Açın** ve adres çubuğuna şunu yazıp Enter'a basın:
+   ```
+   chrome://extensions/
+   ```
+
+2. Sağ üst köşedeki **"Geliştirici modu" (Developer mode)** anahtarını **Açık** konuma getirin.
+
+3. Sol üstte beliren **"Paketlenmemiş öge yükle" (Load unpacked)** butonuna tıklayın ve şu klasörü seçin:
+   ```
+   C:\Users\Ulmo\OneDrive\Masaüstü\chromwwidesupport
+   ```
+
+*(Eğer eklentiyi daha önce yüklediyseniz, uzantılar sayfasındaki eklenti kartının sağ altındaki döner ok simgesine **Yenile / Reload** tıklamanız yeterlidir).*
+
+---
+
+## 🎮 Kullanım
+
+- **Otomatik Çalışması İçin**:
+  Sağ üstteki eklenti ikonuna tıklayın ve en üstteki **"Tüm Siteler İçin Otomatik Mod"** seçeneğini dilediğiniz moda (örneğin *Otomatik Yatay Yay* veya *Otomatik Kırp & Doldur*) getirin. Artık hangi siteyi açarsanız açın video başladığı anda ultrawide ekrana göre ölçeklenecektir.
+- **Anlık Değiştirmek İçin**:
+  Klavyeden **`Z`** tuşuna basarak anında modlar arasında geçiş yapabilirsiniz.

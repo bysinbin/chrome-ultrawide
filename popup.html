@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UltraWide Video Pro</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="5" width="20" height="12" rx="3"></rect>
+            <path d="M12 17v4"></path>
+            <path d="M8 21h8"></path>
+            <path d="M7 11l-3 0 2-2m-2 2l2 2"></path>
+            <path d="M17 11l3 0 -2-2m2 2l-2 2"></path>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <h1>UltraWide Video</h1>
+          <span class="sub-text">21:9 & 32:9 Video Optimizer</span>
+        </div>
+      </div>
+      <div id="videoStatus" class="status-badge checking">
+        <span class="status-dot"></span>
+        <span class="status-text">Aranıyor...</span>
+      </div>
+    </header>
+
+    <!-- Global Auto-Apply Section -->
+    <section class="global-card">
+      <div class="global-header">
+        <div class="global-title-wrap">
+          <span class="global-icon">🌐</span>
+          <div>
+            <div class="global-title">Tüm Siteler İçin Otomatik Mod</div>
+            <div class="global-desc">Her video açıldığında otomatik uygulanır</div>
+          </div>
+        </div>
+      </div>
+      <div class="global-select-wrap">
+        <select id="globalModeSelect" class="global-select">
+          <option value="off">⏹️ Kapalı (Manuel - Sadece tuş/butonla)</option>
+          <option value="crop">🔍 Otomatik Kırp & Doldur (21:9 Tam Ekran)</option>
+          <option value="stretch">↔️ Otomatik Yatay Yay (Stretch)</option>
+          <option value="cinema">🎬 Otomatik 21:9 Sinema Modu</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Active Tab Current Mode Selection -->
+    <section class="section">
+      <div class="section-title-wrap">
+        <label class="section-title">ŞU ANKİ VİDEO MODU</label>
+        <span id="currentDomainBadge" class="domain-badge">Sekme</span>
+      </div>
+      <div class="mode-grid">
+        <button class="mode-card active" data-mode="normal">
+          <div class="mode-icon">📺</div>
+          <div class="mode-info">
+            <div class="mode-name">Orijinal (16:9)</div>
+            <div class="mode-desc">Standart oran, yan barlar</div>
+          </div>
+        </button>
+
+        <button class="mode-card" data-mode="crop">
+          <div class="mode-icon">🔍</div>
+          <div class="mode-info">
+            <div class="mode-name">Kırp & Doldur</div>
+            <div class="mode-desc">Orantılı tam ekran doldurma</div>
+          </div>
+        </button>
+
+        <button class="mode-card" data-mode="stretch">
+          <div class="mode-icon">↔️</div>
+          <div class="mode-info">
+            <div class="mode-name">Yatay Yay (Stretch)</div>
+            <div class="mode-desc">Kırpma yapmadan ekrana yay</div>
+          </div>
+        </button>
+
+        <button class="mode-card" data-mode="cinema">
+          <div class="mode-icon">🎬</div>
+          <div class="mode-info">
+            <div class="mode-name">21:9 Sinema</div>
+            <div class="mode-desc">4 yönlü siyah barları temizle</div>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Vertical Alignment (Universal) -->
+    <section class="section" id="alignmentSection">
+      <div class="section-title-wrap">
+        <label class="section-title">DİKEY HİZALAMA ODAĞI</label>
+        <span class="badge-hint">Kırp modunda geçerli</span>
+      </div>
+      <div class="align-grid">
+        <button class="align-btn" data-align="top" title="Üst kısmı odaklar, alttan kırpar">
+          <span class="align-icon">⬆️</span>
+          <span class="align-label">Üst Hizalı</span>
+        </button>
+        <button class="align-btn active" data-align="center" title="Merkezden eşit oranda kırpar">
+          <span class="align-icon">🎯</span>
+          <span class="align-label">Merkez (Dengeli)</span>
+        </button>
+        <button class="align-btn" data-align="bottom" title="Alt kısmı odaklar, altyazıları korur">
+          <span class="align-icon">⬇️</span>
+          <span class="align-label">Alt (Altyazı)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Fine Tuning Sliders -->
+    <section class="section">
+      <div class="collapsible-header" id="toggleSliders">
+        <label class="section-title">İNCE AYARLAR & SLIDER'LAR</label>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="sliders-panel" id="slidersPanel">
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Zoom Oranı</span>
+            <span id="zoomVal" class="val-badge">133%</span>
+          </div>
+          <input type="range" id="zoomSlider" min="100" max="220" value="133" step="1">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Dikey Konum (Pan)</span>
+            <span id="panVal" class="val-badge">0px</span>
+          </div>
+          <input type="range" id="panSlider" min="-120" max="120" value="0" step="5">
+        </div>
+      </div>
+    </section>
+
+    <!-- Shortcuts Tip Box -->
+    <div class="shortcuts-box">
+      <div class="shortcuts-title">⚡ Hızlı Klavye Kısayolları</div>
+      <div class="shortcut-item">
+        <kbd>Z</kbd> <span>Modlar arasında geçiş yap (16:9 ➔ Kırp ➔ Yay)</span>
+      </div>
+      <div class="shortcut-item">
+        <kbd>Shift + ↑ / ↓</kbd> <span>Görüntüyü dikey yukarı / aşağı kaydır</span>
+      </div>
+      <div class="shortcut-item">
+        <kbd>Shift + + / -</kbd> <span>Zoom oranını %5 büyüt / küçült</span>
+      </div>
+      <div class="shortcut-item">
+        <kbd>Shift + 0</kbd> <span>Sıfırla (Orijinal 16:9)</span>
+      </div>
+    </div>
+
+    <!-- Quick Options & Reset -->
+    <footer class="footer">
+      <label class="toggle-wrap">
+        <input type="checkbox" id="quickbarToggle" checked>
+        <span class="toggle-slider"></span>
+        <span class="toggle-text">Video üstü menüyü göster</span>
+      </label>
+      <button id="resetBtn" class="reset-btn" title="Bu sekmedeki ayarları sıfırla">Sıfırla</button>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
