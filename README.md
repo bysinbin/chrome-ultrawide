@@ -30,7 +30,15 @@ Geniş ekran (21:9 ve 32:9 Ultrawide / Super Ultrawide) monitörlerde **YouTube,
    - `Shift + + / -`: Zoom oranını %5 büyüt / küçült
    - `Shift + 0`: Varsayılana sıfırla
 
-7. **✨ Video Üstü Akıllı Kontrol Çubuğu (QuickBar)**:
+7. **▶️ Odak Dışı Oynatma (Unfocus'ta Video Durmasın)**:
+   - Instagram'da (Reels, akış videoları, hikayeler) başka bir pencereye veya uygulamaya geçtiğinizde (pencere *unfocus* olduğunda) ya da sekme değiştirdiğinizde video otomatik olarak durmaz.
+   - Eklenti menüsündeki **"Odak Dışı Oynatma (Unfocus)"** ayarından şu 3 moddan birini seçebilirsiniz:
+     - **Instagram (instagram.com)** *(Varsayılan)*: Instagram'da odak dışı oynatma hep açıktır.
+     - **Tüm Siteler (Video Oynarken)**: Herhangi bir sitede video oynarken pencere odaktan çıkınca durmasını engeller (video oynamayan siteleri etkilemez).
+     - **Kapalı**: Tarayıcının varsayılan davranışına döner.
+   - Manuel duraklatma (tıklama / Space), yorum kutusu odaklanması ve kaydırma (scroll) normal şekilde çalışmaya devam eder.
+
+8. **✨ Video Üstü Akıllı Kontrol Çubuğu (QuickBar)**:
    - Fareyi video üzerine getirdiğinizde sağ üstte yarı saydam şık bir menü belirir (`16:9`, `Kırp`, `Yay`, `Üst`, `Merkez`, `Alt`).
 
 ---

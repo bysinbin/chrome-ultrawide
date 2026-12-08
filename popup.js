@@ -9,6 +9,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const statusBadge = document.getElementById("videoStatus");
   const statusText = statusBadge.querySelector(".status-text");
   const globalModeSelect = document.getElementById("globalModeSelect");
+  const keepPlayingSelect = document.getElementById("keepPlayingSelect");
+  const keepPlayingBadge = document.getElementById("keepPlayingBadge");
   const currentDomainBadge = document.getElementById("currentDomainBadge");
   const modeCards = document.querySelectorAll(".mode-card");
   const alignBtns = document.querySelectorAll(".align-btn");
@@ -27,12 +29,22 @@ document.addEventListener("DOMContentLoaded", () => {
     slidersPanel.classList.toggle("hidden");
   });
 
+  function updateKeepPlayingBadge(mode) {
+    const isActive = mode !== "off";
+    keepPlayingBadge.classList.toggle("active", isActive);
+    keepPlayingBadge.textContent = isActive ? "Aktif" : "Kapalı";
+  }
+
   // 1. Load Global Settings from Storage
   chrome.storage.local.get(["uw_global_settings"], (res) => {
     const globalSettings = res["uw_global_settings"] || {};
     if (globalSettings.globalMode) {
       globalModeSelect.value = globalSettings.globalMode;
     }
+    const kpMode = globalSettings.keepPlayingMode || "instagram";
+    keepPlayingSelect.value = kpMode;
+    updateKeepPlayingBadge(kpMode);
+
     if (globalSettings.quickbarEnabled !== undefined) {
       quickbarToggle.checked = globalSettings.quickbarEnabled;
     }
@@ -52,6 +64,17 @@ document.addEventListener("DOMContentLoaded", () => {
           });
         }
       });
+    });
+  });
+
+  // Keep Playing on Unfocus Change Handler
+  keepPlayingSelect.addEventListener("change", (e) => {
+    const newKeepPlayingMode = e.target.value;
+    updateKeepPlayingBadge(newKeepPlayingMode);
+    chrome.storage.local.get(["uw_global_settings"], (res) => {
+      const global = res["uw_global_settings"] || {};
+      global.keepPlayingMode = newKeepPlayingMode;
+      chrome.storage.local.set({ uw_global_settings: global });
     });
   });
 
@@ -82,11 +105,21 @@ document.addEventListener("DOMContentLoaded", () => {
     // Request state from content script
     sendMessage({ action: "getState" }, (res) => {
       if (chrome.runtime.lastError || !res) {
-        // Try injecting content script if not yet loaded
+        // Try injecting scripts if not yet loaded (e.g. tab opened before extension reload)
         chrome.scripting.executeScript(
           {
             target: { tabId: activeTabId, allFrames: true },
-            files: ["content.js"],
+            world: "MAIN",
+            files: ["keep_playing.js"],
+          },
+          () => {
+            void chrome.runtime.lastError;
+          }
+        );
+        chrome.scripting.executeScript(
+          {
+            target: { tabId: activeTabId, allFrames: true },
+            files: ["keep_playing_bridge.js", "content.js"],
           },
           () => {
             if (chrome.runtime.lastError) {
@@ -218,9 +251,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Quickbar Toggle
   quickbarToggle.addEventListener("change", (e) => {
+    const enabled = e.target.checked;
+    chrome.storage.local.get(["uw_global_settings"], (res) => {
+      const global = res["uw_global_settings"] || {};
+      global.quickbarEnabled = enabled;
+      chrome.storage.local.set({ uw_global_settings: global });
+    });
     sendMessage({
       action: "toggleQuickbar",
-      enabled: e.target.checked,
+      enabled: enabled,
     });
   });
 

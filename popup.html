@@ -52,6 +52,27 @@
       </div>
     </section>
 
+    <!-- Keep Playing on Unfocus Section -->
+    <section class="global-card keep-playing-card">
+      <div class="global-header">
+        <div class="global-title-wrap">
+          <span class="global-icon">▶️</span>
+          <div>
+            <div class="global-title">Odak Dışı Oynatma (Unfocus)</div>
+            <div class="global-desc">Pencere odaktan çıkınca video durmasın</div>
+          </div>
+        </div>
+        <span id="keepPlayingBadge" class="kp-badge active">Aktif</span>
+      </div>
+      <div class="global-select-wrap">
+        <select id="keepPlayingSelect" class="global-select">
+          <option value="instagram">📸 Instagram (instagram.com)</option>
+          <option value="all">🌐 Tüm Siteler (Video Oynarken)</option>
+          <option value="off">⏹️ Kapalı (Varsayılan davranış)</option>
+        </select>
+      </div>
+    </section>
+
     <!-- Active Tab Current Mode Selection -->
     <section class="section">
       <div class="section-title-wrap">
@@ -117,11 +138,11 @@
 
     <!-- Fine Tuning Sliders -->
     <section class="section">
-      <div class="collapsible-header" id="toggleSliders">
+      <div class="collapsible-header collapsed" id="toggleSliders">
         <label class="section-title">İNCE AYARLAR & SLIDER'LAR</label>
         <span class="chevron">▾</span>
       </div>
-      <div class="sliders-panel" id="slidersPanel">
+      <div class="sliders-panel hidden" id="slidersPanel">
         <div class="slider-group">
           <div class="slider-header">
             <span>Zoom Oranı</span>

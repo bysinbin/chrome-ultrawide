@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "UltraWide Video Pro - 21:9 & 32:9 Fullscreen Fix",
-  "version": "1.0.0",
-  "description": "Geniş ekranlarda (21:9 ve 32:9) YouTube, Tabii, Netflix vb. videolardaki siyah barları kaldırır, tam ekrana doldurur veya yayar.",
+  "version": "1.1.0",
+  "description": "Geniş ekranlarda (21:9 ve 32:9) videolardaki siyah barları kaldırır, tam ekrana doldurur/yayar ve odak dışı (unfocus) oynatmayı destekler.",
   "permissions": [
     "storage",
     "activeTab",
@@ -25,6 +25,29 @@
     "128": "icons/icon128.png"
   },
   "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "all_frames": true,
+      "match_about_blank": true,
+      "run_at": "document_start",
+      "world": "MAIN",
+      "js": [
+        "keep_playing.js"
+      ]
+    },
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "all_frames": true,
+      "match_about_blank": true,
+      "run_at": "document_start",
+      "js": [
+        "keep_playing_bridge.js"
+      ]
+    },
     {
       "matches": [
         "<all_urls>"
