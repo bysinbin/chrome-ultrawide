@@ -344,6 +344,7 @@
   function scheduleQuickbarHide(delay = 2000) {
     if (quickbarHideTimer) clearTimeout(quickbarHideTimer);
     quickbarHideTimer = setTimeout(() => {
+      quickbarHideTimer = null;
       if (!quickbarHovered && !quickbarDragging && quickbarContainer) {
         quickbarContainer.classList.remove("uw-visible");
       }
@@ -547,14 +548,27 @@
           e.clientY >= rect.top - 30 &&
           e.clientY <= rect.bottom + 30;
 
-        if (isFullscreen || isNearVideo || quickbarHovered) {
+        const qbRect = quickbarContainer.getBoundingClientRect();
+        const isOverQuickbar =
+          quickbarContainer.classList.contains("uw-visible") &&
+          qbRect.width > 0 &&
+          e.clientX >= qbRect.left - 16 &&
+          e.clientX <= qbRect.right + 16 &&
+          e.clientY >= qbRect.top - 16 &&
+          e.clientY <= qbRect.bottom + 16;
+
+        if (isFullscreen || isNearVideo || quickbarHovered || isOverQuickbar) {
           applyQuickbarPosition();
           quickbarContainer.classList.add("uw-visible");
-          if (!quickbarHovered) {
-            scheduleQuickbarHide(2000);
+          if (!quickbarHovered && !isOverQuickbar) {
+            scheduleQuickbarHide(2500);
+          } else if (quickbarHideTimer) {
+            clearTimeout(quickbarHideTimer);
+            quickbarHideTimer = null;
           }
-        } else {
-          quickbarContainer.classList.remove("uw-visible");
+        } else if (quickbarContainer.classList.contains("uw-visible") && !quickbarHideTimer) {
+          // Give user enough grace time to move cursor from video to the floating bar
+          scheduleQuickbarHide(1500);
         }
       },
       { passive: true }
