@@ -4,6 +4,7 @@
 
 document.addEventListener("DOMContentLoaded", () => {
   let activeTabId = null;
+  let quickbarLoadedFromStorage = false;
 
   // UI Elements
   const statusBadge = document.getElementById("videoStatus");
@@ -47,6 +48,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (globalSettings.quickbarEnabled !== undefined) {
       quickbarToggle.checked = globalSettings.quickbarEnabled;
+      quickbarLoadedFromStorage = true;
     }
   });
 
@@ -181,8 +183,8 @@ document.addEventListener("DOMContentLoaded", () => {
       panVal.textContent = `${p > 0 ? "+" : ""}${p}px`;
     }
 
-    // Sync quickbar checkbox
-    if (state.quickbarEnabled !== undefined) {
+    // Sync quickbar checkbox only if storage didn't already provide authoritative value
+    if (!quickbarLoadedFromStorage && state.quickbarEnabled !== undefined) {
       quickbarToggle.checked = state.quickbarEnabled;
     }
   }

@@ -28,12 +28,24 @@
   let globalSettings = {
     globalMode: "off", // 'off', 'crop', 'stretch', 'cinema'
     quickbarEnabled: true,
+    quickbarPos: null, // { xPct: number, yPct: number } or null for default top-right
   };
 
   // Toast / OSD elements
   let toastTimer = null;
   let quickbarContainer = null;
   let quickbarHideTimer = null;
+  let quickbarHovered = false;
+  let quickbarDragging = false;
+  let suppressNextQuickbarClick = false;
+
+  function getOverlayHost() {
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsEl && fsEl.tagName !== "VIDEO" && fsEl.tagName !== "IFRAME") {
+      return fsEl;
+    }
+    return document.body || document.documentElement;
+  }
 
   // ----------------------------------------------------
   // Video Finder
@@ -224,11 +236,16 @@
   // HUD Toast Notification
   // ----------------------------------------------------
   function showToast(message, badgeText = "ULTRAWIDE") {
+    const host = getOverlayHost();
+    if (!host) return;
+
     let container = document.getElementById("uw-toast-container");
     if (!container) {
       container = document.createElement("div");
       container.id = "uw-toast-container";
-      document.body.appendChild(container);
+    }
+    if (container.parentNode !== host) {
+      host.appendChild(container);
     }
 
     if (toastTimer) {
@@ -259,13 +276,102 @@
   // ----------------------------------------------------
   // Floating Quick Control Bar
   // ----------------------------------------------------
+  function setQuickbarEnabled(enabled) {
+    state.quickbarEnabled = !!enabled;
+    if (!quickbarContainer) return;
+
+    if (!state.quickbarEnabled) {
+      if (quickbarHideTimer) {
+        clearTimeout(quickbarHideTimer);
+        quickbarHideTimer = null;
+      }
+      quickbarHovered = false;
+      quickbarContainer.classList.remove("uw-visible");
+      quickbarContainer.classList.add("uw-disabled");
+    } else {
+      quickbarContainer.classList.remove("uw-disabled");
+      applyQuickbarPosition();
+    }
+  }
+
+  function applyQuickbarPosition() {
+    if (!quickbarContainer) return;
+
+    const pos = globalSettings.quickbarPos;
+    if (
+      !pos ||
+      typeof pos.xPct !== "number" ||
+      typeof pos.yPct !== "number" ||
+      Number.isNaN(pos.xPct) ||
+      Number.isNaN(pos.yPct)
+    ) {
+      quickbarContainer.style.removeProperty("left");
+      quickbarContainer.style.removeProperty("top");
+      quickbarContainer.style.removeProperty("right");
+      quickbarContainer.style.removeProperty("bottom");
+      return;
+    }
+
+    const rect = quickbarContainer.getBoundingClientRect();
+    const width = rect.width || quickbarContainer.offsetWidth || 360;
+    const height = rect.height || quickbarContainer.offsetHeight || 40;
+    const margin = 8;
+
+    const maxLeft = Math.max(margin, window.innerWidth - width - margin);
+    const maxTop = Math.max(margin, window.innerHeight - height - margin);
+
+    const clampedX = Math.min(1, Math.max(0, pos.xPct));
+    const clampedY = Math.min(1, Math.max(0, pos.yPct));
+
+    const left = Math.round(margin + clampedX * (maxLeft - margin));
+    const top = Math.round(margin + clampedY * (maxTop - margin));
+
+    quickbarContainer.style.setProperty("left", `${left}px`, "important");
+    quickbarContainer.style.setProperty("top", `${top}px`, "important");
+    quickbarContainer.style.setProperty("right", "auto", "important");
+    quickbarContainer.style.setProperty("bottom", "auto", "important");
+  }
+
+  function persistQuickbarSettings(patch) {
+    if (!chrome.storage || !chrome.storage.local) return;
+    chrome.storage.local.get(["uw_global_settings"], (res) => {
+      const global = res["uw_global_settings"] || {};
+      Object.assign(global, patch);
+      chrome.storage.local.set({ uw_global_settings: global });
+    });
+  }
+
+  function scheduleQuickbarHide(delay = 2000) {
+    if (quickbarHideTimer) clearTimeout(quickbarHideTimer);
+    quickbarHideTimer = setTimeout(() => {
+      if (!quickbarHovered && !quickbarDragging && quickbarContainer) {
+        quickbarContainer.classList.remove("uw-visible");
+      }
+    }, delay);
+  }
+
   function initQuickbar() {
     if (document.getElementById("uw-quickbar-container")) return;
+    const host = getOverlayHost();
+    if (!host) return;
 
     quickbarContainer = document.createElement("div");
     quickbarContainer.id = "uw-quickbar-container";
+    if (!state.quickbarEnabled) {
+      quickbarContainer.classList.add("uw-disabled");
+    }
     quickbarContainer.innerHTML = `
       <div class="uw-quickbar">
+        <span class="uw-drag-handle" title="Sürükleyip taşı (Çift tık: varsayılan konum)" aria-label="Menüyü Taşı">
+          <svg width="12" height="16" viewBox="0 0 12 16" fill="currentColor">
+            <circle cx="3.5" cy="3" r="1.2"></circle>
+            <circle cx="8.5" cy="3" r="1.2"></circle>
+            <circle cx="3.5" cy="8" r="1.2"></circle>
+            <circle cx="8.5" cy="8" r="1.2"></circle>
+            <circle cx="3.5" cy="13" r="1.2"></circle>
+            <circle cx="8.5" cy="13" r="1.2"></circle>
+          </svg>
+        </span>
         <button class="uw-quick-btn" data-mode="normal" title="Orijinal 16:9 Oran">16:9</button>
         <button class="uw-quick-btn" data-mode="crop" title="Kırp ve 21:9 Ekrana Doldur">🔍 Kırp</button>
         <button class="uw-quick-btn" data-mode="stretch" title="Yatay Genişlet (Görüntüyü Yay)">↔️ Yay</button>
@@ -274,17 +380,133 @@
         <button class="uw-quick-btn" data-align="center" title="Merkez Hizalama">🎯 Merkez</button>
         <button class="uw-quick-btn" data-align="bottom" title="Alt Hizalı (Altyazı Koruma)">⬇️ Alt</button>
         <div class="uw-divider"></div>
-        <button class="uw-quick-btn" data-action="reset" title="Sıfırla">✕</button>
+        <button class="uw-quick-btn" data-action="close" title="Menüyü Kapat (Eklentiden tekrar açabilirsiniz)">✕</button>
       </div>
     `;
 
-    document.body.appendChild(quickbarContainer);
+    host.appendChild(quickbarContainer);
+    applyQuickbarPosition();
+
+    // Keep visible while hovering over quickbar
+    quickbarContainer.addEventListener("mouseenter", () => {
+      quickbarHovered = true;
+      if (quickbarHideTimer) {
+        clearTimeout(quickbarHideTimer);
+        quickbarHideTimer = null;
+      }
+    });
+
+    quickbarContainer.addEventListener("mouseleave", () => {
+      quickbarHovered = false;
+      if (state.quickbarEnabled && !quickbarDragging) {
+        scheduleQuickbarHide(1600);
+      }
+    });
+
+    // Double click drag handle to reset position to default top-right
+    const dragHandle = quickbarContainer.querySelector(".uw-drag-handle");
+    if (dragHandle) {
+      dragHandle.addEventListener("dblclick", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        globalSettings.quickbarPos = null;
+        applyQuickbarPosition();
+        persistQuickbarSettings({ quickbarPos: null });
+        showToast("Menü konumu sıfırlandı", "KONUM");
+      });
+    }
+
+    // Drag & Drop repositioning
+    quickbarContainer.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+
+      const onHandle = !!e.target.closest(".uw-drag-handle");
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const rect = quickbarContainer.getBoundingClientRect();
+      const startLeft = rect.left;
+      const startTop = rect.top;
+      const threshold = onHandle ? 2 : 6;
+
+      let dragging = false;
+      let latestLeft = startLeft;
+      let latestTop = startTop;
+
+      const onPointerMove = (moveEvent) => {
+        const dx = moveEvent.clientX - startX;
+        const dy = moveEvent.clientY - startY;
+
+        if (!dragging) {
+          if (Math.hypot(dx, dy) < threshold) return;
+          dragging = true;
+          quickbarDragging = true;
+          suppressNextQuickbarClick = true;
+          quickbarContainer.classList.add("uw-dragging");
+          if (quickbarHideTimer) {
+            clearTimeout(quickbarHideTimer);
+            quickbarHideTimer = null;
+          }
+        }
+
+        moveEvent.preventDefault();
+        const margin = 8;
+        const maxLeft = Math.max(margin, window.innerWidth - rect.width - margin);
+        const maxTop = Math.max(margin, window.innerHeight - rect.height - margin);
+
+        latestLeft = Math.round(Math.min(Math.max(margin, startLeft + dx), maxLeft));
+        latestTop = Math.round(Math.min(Math.max(margin, startTop + dy), maxTop));
+
+        quickbarContainer.style.setProperty("left", `${latestLeft}px`, "important");
+        quickbarContainer.style.setProperty("top", `${latestTop}px`, "important");
+        quickbarContainer.style.setProperty("right", "auto", "important");
+        quickbarContainer.style.setProperty("bottom", "auto", "important");
+      };
+
+      const onPointerUp = () => {
+        window.removeEventListener("pointermove", onPointerMove, true);
+        window.removeEventListener("pointerup", onPointerUp, true);
+        window.removeEventListener("pointercancel", onPointerUp, true);
+
+        if (dragging) {
+          quickbarDragging = false;
+          quickbarContainer.classList.remove("uw-dragging");
+
+          const margin = 8;
+          const maxLeft = Math.max(margin, window.innerWidth - rect.width - margin);
+          const maxTop = Math.max(margin, window.innerHeight - rect.height - margin);
+          const xPct = maxLeft > margin ? (latestLeft - margin) / (maxLeft - margin) : 1;
+          const yPct = maxTop > margin ? (latestTop - margin) / (maxTop - margin) : 0;
+
+          globalSettings.quickbarPos = { xPct, yPct };
+          persistQuickbarSettings({ quickbarPos: globalSettings.quickbarPos });
+
+          setTimeout(() => {
+            suppressNextQuickbarClick = false;
+          }, 50);
+
+          if (!quickbarHovered) {
+            scheduleQuickbarHide(2000);
+          }
+        }
+      };
+
+      window.addEventListener("pointermove", onPointerMove, true);
+      window.addEventListener("pointerup", onPointerUp, true);
+      window.addEventListener("pointercancel", onPointerUp, true);
+    });
 
     // Click events
     quickbarContainer.addEventListener("click", (e) => {
+      if (suppressNextQuickbarClick) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+
       const btn = e.target.closest(".uw-quick-btn");
       if (!btn) return;
 
+      e.stopPropagation();
       const mode = btn.dataset.mode;
       const align = btn.dataset.align;
       const action = btn.dataset.action;
@@ -295,9 +517,10 @@
       } else if (align) {
         state.manualOverride = true;
         setAlignment(align);
-      } else if (action === "reset") {
-        state.manualOverride = true;
-        resetAll();
+      } else if (action === "close") {
+        setQuickbarEnabled(false);
+        persistQuickbarSettings({ quickbarEnabled: false });
+        showToast("Video üstü menü kapatıldı (Eklentiden açabilirsiniz)", "KAPATILDI");
       }
     });
 
@@ -305,28 +528,45 @@
     window.addEventListener(
       "mousemove",
       (e) => {
-        if (!state.quickbarEnabled) return;
+        if (!state.quickbarEnabled || quickbarDragging) return;
         const video = getActiveVideo();
-        if (!video) return;
+        if (!video) {
+          if (!quickbarHovered) {
+            quickbarContainer.classList.remove("uw-visible");
+          }
+          return;
+        }
 
         const isFullscreen = !!(document.fullscreenElement || document.webkitFullscreenElement);
         const rect = video.getBoundingClientRect();
         const isNearVideo =
-          e.clientX >= rect.left - 50 &&
-          e.clientX <= rect.right + 50 &&
-          e.clientY >= rect.top - 50 &&
-          e.clientY <= rect.bottom + 50;
+          rect.width > 0 &&
+          rect.height > 0 &&
+          e.clientX >= rect.left - 30 &&
+          e.clientX <= rect.right + 30 &&
+          e.clientY >= rect.top - 30 &&
+          e.clientY <= rect.bottom + 30;
 
-        if (isFullscreen || isNearVideo) {
+        if (isFullscreen || isNearVideo || quickbarHovered) {
+          applyQuickbarPosition();
           quickbarContainer.classList.add("uw-visible");
-          if (quickbarHideTimer) clearTimeout(quickbarHideTimer);
-          quickbarHideTimer = setTimeout(() => {
-            quickbarContainer.classList.remove("uw-visible");
-          }, 2400);
+          if (!quickbarHovered) {
+            scheduleQuickbarHide(2000);
+          }
+        } else {
+          quickbarContainer.classList.remove("uw-visible");
         }
       },
       { passive: true }
     );
+
+    // Hide immediately when cursor leaves page
+    document.addEventListener("mouseleave", () => {
+      quickbarHovered = false;
+      if (!quickbarDragging && quickbarContainer) {
+        quickbarContainer.classList.remove("uw-visible");
+      }
+    });
   }
 
   function updateQuickbarState() {
@@ -488,9 +728,13 @@
       if (global.globalMode) {
         globalSettings.globalMode = global.globalMode;
       }
+      if (global.quickbarPos !== undefined) {
+        globalSettings.quickbarPos = global.quickbarPos;
+        applyQuickbarPosition();
+      }
       if (global.quickbarEnabled !== undefined) {
         globalSettings.quickbarEnabled = global.quickbarEnabled;
-        state.quickbarEnabled = global.quickbarEnabled;
+        setQuickbarEnabled(global.quickbarEnabled);
       }
 
       // Auto-apply global mode on page load if videos already exist
@@ -517,8 +761,13 @@
             applyTransformation();
           }
         }
+        if (newVal.quickbarPos !== undefined) {
+          globalSettings.quickbarPos = newVal.quickbarPos;
+          applyQuickbarPosition();
+        }
         if (newVal.quickbarEnabled !== undefined) {
-          state.quickbarEnabled = newVal.quickbarEnabled;
+          globalSettings.quickbarEnabled = newVal.quickbarEnabled;
+          setQuickbarEnabled(newVal.quickbarEnabled);
         }
       }
     });
@@ -558,8 +807,14 @@
         resetAll();
         sendResponse({ success: true, state });
       } else if (request.action === "toggleQuickbar") {
-        state.quickbarEnabled = !!request.enabled;
+        setQuickbarEnabled(!!request.enabled);
+        persistQuickbarSettings({ quickbarEnabled: state.quickbarEnabled });
         sendResponse({ success: true, enabled: state.quickbarEnabled });
+      } else if (request.action === "resetQuickbarPos") {
+        globalSettings.quickbarPos = null;
+        applyQuickbarPosition();
+        persistQuickbarSettings({ quickbarPos: null });
+        sendResponse({ success: true });
       }
       return true;
     });
@@ -568,13 +823,35 @@
   // ----------------------------------------------------
   // Dynamic DOM & Resize Observers
   // ----------------------------------------------------
+  function syncOverlayHost() {
+    const host = getOverlayHost();
+    if (!host) return;
+    if (quickbarContainer && quickbarContainer.parentNode !== host) {
+      host.appendChild(quickbarContainer);
+    }
+    const toastContainer = document.getElementById("uw-toast-container");
+    if (toastContainer && toastContainer.parentNode !== host) {
+      host.appendChild(toastContainer);
+    }
+    applyQuickbarPosition();
+  }
+
   document.addEventListener("fullscreenchange", () => {
-    setTimeout(applyTransformation, 100);
+    syncOverlayHost();
+    setTimeout(() => {
+      syncOverlayHost();
+      applyTransformation();
+    }, 100);
   });
   document.addEventListener("webkitfullscreenchange", () => {
-    setTimeout(applyTransformation, 100);
+    syncOverlayHost();
+    setTimeout(() => {
+      syncOverlayHost();
+      applyTransformation();
+    }, 100);
   });
   window.addEventListener("resize", () => {
+    applyQuickbarPosition();
     if (state.mode !== "normal") {
       applyTransformation();
     }

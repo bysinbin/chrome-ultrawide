@@ -39,7 +39,9 @@ Geniş ekran (21:9 ve 32:9 Ultrawide / Super Ultrawide) monitörlerde **YouTube,
    - Manuel duraklatma (tıklama / Space), yorum kutusu odaklanması ve kaydırma (scroll) normal şekilde çalışmaya devam eder.
 
 8. **✨ Video Üstü Akıllı Kontrol Çubuğu (QuickBar)**:
-   - Fareyi video üzerine getirdiğinizde sağ üstte yarı saydam şık bir menü belirir (`16:9`, `Kırp`, `Yay`, `Üst`, `Merkez`, `Alt`).
+   - Fareyi video üzerine getirdiğinizde beliren yarı saydam kontrol çubuğu (`16:9`, `Kırp`, `Yay`, `Üst`, `Merkez`, `Alt`, `✕`):
+     - **Sürükle & Bırak (`⠿`)**: Solundaki tutamaçtan veya çubuğun boş yerinden sürükleyerek ekranın istediğiniz köşesine taşıyabilirsiniz (konumu otomatik kaydedilir; tutamaca çift tıklarsanız varsayılan sağ üst konuma döner).
+     - **Tek Tıkla Kapat (`✕`)**: Sağdaki `✕` butonuna tıklayarak video üstü menüyü tamamen kapatabilirsiniz (tekrar açmak için eklenti ikonundan *"Video üstü menüyü göster"* anahtarını açmanız yeterlidir).
 
 ---
 

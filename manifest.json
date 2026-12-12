@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "UltraWide Video Pro - 21:9 & 32:9 Fullscreen Fix",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Geniş ekranlarda (21:9 ve 32:9) videolardaki siyah barları kaldırır, tam ekrana doldurur/yayar ve odak dışı (unfocus) oynatmayı destekler.",
   "permissions": [
     "storage",

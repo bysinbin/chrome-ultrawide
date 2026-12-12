@@ -64,14 +64,17 @@ video.uw-video-active {
    -------------------------------------------------------- */
 #uw-quickbar-container {
   position: fixed !important;
-  top: 18px !important;
-  right: 24px !important;
+  top: 18px;
+  right: 24px;
+  left: auto;
+  bottom: auto;
   z-index: 2147483646 !important;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
-  transition: opacity 0.3s ease, transform 0.3s ease !important;
+  transition: opacity 0.25s ease, transform 0.25s ease !important;
   opacity: 0 !important;
   pointer-events: none !important;
   transform: translateY(-8px) !important;
+  touch-action: none !important;
 }
 
 #uw-quickbar-container.uw-visible {
@@ -80,17 +83,52 @@ video.uw-video-active {
   transform: translateY(0) !important;
 }
 
+#uw-quickbar-container.uw-disabled {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+#uw-quickbar-container.uw-dragging {
+  transition: none !important;
+  opacity: 0.96 !important;
+  cursor: grabbing !important;
+}
+
+#uw-quickbar-container.uw-dragging * {
+  cursor: grabbing !important;
+}
+
 .uw-quickbar {
   display: flex !important;
   align-items: center !important;
-  background: rgba(15, 23, 42, 0.85) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  background: rgba(15, 23, 42, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
   border-radius: 12px !important;
   padding: 4px 6px !important;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45) !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.48) !important;
   backdrop-filter: blur(16px) !important;
   -webkit-backdrop-filter: blur(16px) !important;
   gap: 4px !important;
+  user-select: none !important;
+}
+
+.uw-drag-handle {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 20px !important;
+  height: 26px !important;
+  color: #64748b !important;
+  cursor: grab !important;
+  border-radius: 6px !important;
+  transition: color 0.15s ease, background 0.15s ease !important;
+  flex-shrink: 0 !important;
+}
+
+.uw-drag-handle:hover {
+  color: #e2e8f0 !important;
+  background: rgba(255, 255, 255, 0.08) !important;
 }
 
 .uw-quick-btn {
@@ -119,6 +157,11 @@ video.uw-video-active {
   background: #0284c7 !important;
   color: #ffffff !important;
   box-shadow: 0 0 10px rgba(2, 132, 199, 0.5) !important;
+}
+
+.uw-quick-btn[data-action="close"]:hover {
+  background: rgba(239, 68, 68, 0.2) !important;
+  color: #f87171 !important;
 }
 
 .uw-divider {
